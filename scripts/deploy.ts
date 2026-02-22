@@ -1,17 +1,4 @@
-/**
- * deploy.ts — Deploy the NexusStore Soroban contract to Stellar Testnet.
- *
- * Usage:
- *   npm run deploy
- *   # or with an existing key:
- *   DEPLOY_SECRET_KEY=S... npm run deploy
- *   # to also write to .env:
- *   WRITE_ENV=true npm run deploy
- *
- * Prerequisites:
- *   Build the contract first:
- *     npm run contract:build
- */
+
 
 import * as StellarSDK from "@stellar/stellar-sdk";
 import { rpc as SorobanRpc } from "@stellar/stellar-sdk";
@@ -20,8 +7,6 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-// ─── Configuration ─────────────────────────────────────────────────────────
 
 const RPC_URL = "https://soroban-testnet.stellar.org";
 const NETWORK_PASSPHRASE = StellarSDK.Networks.TESTNET;
@@ -32,11 +17,8 @@ const WASM_PATH = path.resolve(
   "../contracts/nexus_store/target/wasm32-unknown-unknown/release/nexus_store.wasm"
 );
 
-// ─── Server ────────────────────────────────────────────────────────────────
 
 const server = new SorobanRpc.Server(RPC_URL, { allowHttp: false });
-
-// ─── Helpers ───────────────────────────────────────────────────────────────
 
 async function fundViaFriendbot(publicKey: string): Promise<void> {
   console.log(`  Funding ${publicKey.slice(0, 8)}... via Friendbot`);
@@ -47,7 +29,6 @@ async function fundViaFriendbot(publicKey: string): Promise<void> {
   }
   console.log("  Friendbot request accepted. Waiting for account to appear on ledger...");
 
-  // Poll until the account is visible on the RPC (up to ~30s)
   for (let i = 0; i < 15; i++) {
     await new Promise((r) => setTimeout(r, 2000));
     try {
@@ -75,7 +56,6 @@ async function buildAndSend(
     .setTimeout(30)
     .build();
 
-  // simulate + assemble resource data in one call
   const prepared = await server.prepareTransaction(tx);
   prepared.sign(keypair);
 
@@ -88,7 +68,6 @@ async function buildAndSend(
     );
   }
 
-  // Poll until ledger confirms
   for (let i = 0; i < 30; i++) {
     await new Promise((r) => setTimeout(r, 2000));
     const result = await server.getTransaction(response.hash);
@@ -106,7 +85,6 @@ async function buildAndSend(
   throw new Error("Transaction not confirmed within 60 seconds.");
 }
 
-// ─── Step 1: Upload WASM ───────────────────────────────────────────────────
 
 async function uploadWasm(keypair: StellarSDK.Keypair): Promise<Buffer> {
   console.log("\n[1/2] Uploading WASM bytecode...");
@@ -126,7 +104,6 @@ async function uploadWasm(keypair: StellarSDK.Keypair): Promise<Buffer> {
   return wasmHash;
 }
 
-// ─── Step 2: Deploy Contract ───────────────────────────────────────────────
 
 async function deployContract(
   keypair: StellarSDK.Keypair,
@@ -149,14 +126,9 @@ async function deployContract(
   return contractAddress;
 }
 
-// ─── Main ──────────────────────────────────────────────────────────────────
 
 async function main() {
-  console.log("╔══════════════════════════════════════╗");
-  console.log("║   StellarNexus — Deploy to Testnet   ║");
-  console.log("╚══════════════════════════════════════╝");
-  console.log(`RPC: ${RPC_URL}`);
-
+ 
   let keypair: StellarSDK.Keypair;
 
   if (process.env.DEPLOY_SECRET_KEY) {
@@ -173,13 +145,6 @@ async function main() {
   const wasmHash = await uploadWasm(keypair);
   const contractId = await deployContract(keypair, wasmHash);
 
-  console.log("\n╔══════════════════════════════════════╗");
-  console.log("║          Deployment Complete          ║");
-  console.log("╚══════════════════════════════════════╝");
-  console.log(`\nContract ID: ${contractId}`);
-  console.log(`\nAdd to your .env file:`);
-  console.log(`  VITE_CONTRACT_ID=${contractId}`);
-  console.log(`\nExplorer: https://stellar.expert/explorer/testnet/contract/${contractId}`);
 
   if (process.env.WRITE_ENV === "true") {
     const envPath = path.resolve(__dirname, "../.env");
