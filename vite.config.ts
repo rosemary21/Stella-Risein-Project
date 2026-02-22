@@ -17,7 +17,7 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       "@stellar/stellar-sdk",
-      "@creit-tech/stellar-wallets-kit",
+      "@creit.tech/stellar-wallets-kit",
       "buffer",
     ],
     esbuildOptions: {
@@ -34,7 +34,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           "stellar-sdk": ["@stellar/stellar-sdk"],
-          "wallet-kit": ["@creit-tech/stellar-wallets-kit"],
+          "wallet-kit": ["@creit.tech/stellar-wallets-kit"],
         },
       },
     },

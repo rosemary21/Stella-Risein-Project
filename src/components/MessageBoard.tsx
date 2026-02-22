@@ -7,8 +7,8 @@ interface Props {
   contractState: ContractState;
   txState: TxState;
   onSetMessage: (text: string) => Promise<void>;
-  onGetMessage: (author: string) => Promise<void>;
-  onGetCount: (author: string) => Promise<void>;
+  onGetMessage: (author: string) => Promise<unknown>;
+  onGetCount: (author: string) => Promise<unknown>;
   onResetTx: () => void;
 }
 
@@ -25,13 +25,11 @@ export const MessageBoard: React.FC<Props> = ({
   const [queryAddr, setQueryAddr] = useState("");
   const [queryResult, setQueryResult] = useState<string | null>(null);
 
-  // Auto-load user's data on connect
   useEffect(() => {
     if (publicKey) {
       onGetMessage(publicKey).catch(() => {});
       onGetCount(publicKey).catch(() => {});
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [publicKey]);
 
   const isBusy =
@@ -45,13 +43,11 @@ export const MessageBoard: React.FC<Props> = ({
     try {
       await onSetMessage(draft.trim());
       setDraft("");
-      // Refresh after write
       if (publicKey) {
         onGetCount(publicKey).catch(() => {});
         onGetMessage(publicKey).catch(() => {});
       }
     } catch {
-      // error already in txState
     }
   };
 
@@ -69,7 +65,6 @@ export const MessageBoard: React.FC<Props> = ({
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-white">Message Board</h2>
         <div className="rounded-full bg-indigo-900/50 px-3 py-1 text-xs text-indigo-300">
@@ -81,7 +76,6 @@ export const MessageBoard: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Post message */}
       <section>
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
           Post a Message
@@ -117,10 +111,8 @@ export const MessageBoard: React.FC<Props> = ({
         </form>
       </section>
 
-      {/* Transaction status */}
       <TransactionStatus tx={txState} onReset={onResetTx} />
 
-      {/* Your current message */}
       {publicKey && (
         <section>
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -142,7 +134,6 @@ export const MessageBoard: React.FC<Props> = ({
         </section>
       )}
 
-      {/* Query any address */}
       <section>
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
           Query Any Address
