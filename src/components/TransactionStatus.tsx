@@ -93,7 +93,6 @@ export const TransactionStatus: React.FC<Props> = ({ tx, onReset }) => {
   );
 };
 
-// ─── Icons ─────────────────────────────────────────────────────────────────
 
 function Spin({ className = "" }: { className?: string }) {
   return (

@@ -1,49 +1,80 @@
 # StellarNexus
 
-A Yellow Belt Stellar dApp — Soroban message board with multi-wallet support, smart contract deployment, and real-time event handling.
+A decentralized message board built on the Stellar blockchain — post short messages stored permanently via a Soroban smart contract, with multi-wallet support and real-time event streaming.
+
+---
 
 ## Deployed Resources
 
-Contract ID : `CCIZPW5FFRM66BZZDZCO5MXFQN4B5KFVZM5UF7JGYUNIZRFRHEVHMQGY` 
+| Resource | Details |
+|---|---|
+| **Contract ID** | `CCIZPW5FFRM66BZZDZCO5MXFQN4B5KFVZM5UF7JGYUNIZRFRHEVHMQGY` |
+| **Network** | Stellar Testnet (Protocol 25) |
+| **Contract Explorer** | [stellar.expert → contract](https://stellar.expert/explorer/testnet/contract/CCIZPW5FFRM66BZZDZCO5MXFQN4B5KFVZM5UF7JGYUNIZRFRHEVHMQGY) |
+| **Sample Transaction** | [91a4bbe5...](https://stellar.expert/explorer/testnet/tx/91a4bbe57466542cb19ff423b05822d34ea47f996c2512f6d341f6c61c95e859) |
+| **Live Demo** | [stellar-nexus-alpha.vercel.app](https://stellar-nexus-alpha.vercel.app) |
 
-Network | Stellar Testnet (Protocol 25) |
-| Contract Explorer | [stellar.expert/explorer/testnet/contract/CCIZPW5...](https://stellar.expert/explorer/testnet/contract/CCIZPW5FFRM66BZZDZCO5MXFQN4B5KFVZM5UF7JGYUNIZRFRHEVHMQGY) 
+---
 
-Sample Transaction : https://stellar.expert/explorer/testnet/tx/91a4bbe57466542cb19ff423b05822d34ea47f996c2512f6d341f6c61c95e859
+## Wallet Selection Modal
 
+When you click **Connect Wallet**, a modal appears with all supported wallet options:
 
-| Live Demo | [stellar-nexus-alpha.vercel.app](https://stellar-nexus-alpha.vercel.app) |
+```
+┌─────────────────────────────────┐
+│      Select your wallet         │
+├─────────────────────────────────┤
+│  🦊  Freighter                  │
+│  🌐  Albedo                     │
+│  🐂  xBull                      │
+│  🦞  LOBSTR                     │
+│  🌸  Hana                       │
+└─────────────────────────────────┘
+```
 
-
-### Wallet Selection Modal
-
-![Wallet options modal showing Freighter, Albedo, xBull, LOBSTR, Hana](docs/screenshot-wallet-modal.png)
-
-> **To add screenshot:** Click Connect Wallet in the app → screenshot the modal → save as `docs/screenshot-wallet-modal.png`
+---
 
 ## Project Structure
 
+```
 stellar-nexus/
-├── contracts/nexus_store/    ← Soroban Rust contract
-│   ├── Cargo.toml
-│   └── src/lib.rs            set_message · get_message · get_count
+├── contracts/
+│   └── nexus_store/
+│       ├── Cargo.toml              # soroban-sdk 25.1.1
+│       └── src/
+│           └── lib.rs              # set_message · get_message · get_count
+│
 ├── scripts/
-│   └── deploy.ts             Upload WASM + deploy to testnet
+│   └── deploy.ts                   # Friendbot fund → upload WASM → deploy
+│
 ├── src/
-│   ├── types/index.ts        Shared TypeScript types
+│   ├── types/
+│   │   └── index.ts                # Shared TypeScript types & error codes
+│   │
 │   ├── lib/
-│   │   ├── stellar.ts        RPC server singleton + utilities
-│   │   └── walletKit.ts      StellarWalletsKit singleton
+│   │   ├── stellar.ts              # RPC server singleton + helpers
+│   │   └── walletKit.ts            # StellarWalletsKit singleton, connect, sign
+│   │
 │   ├── hooks/
-│   │   ├── useWallet.ts      Connect/disconnect + error classification
-│   │   ├── useContract.ts    simulate → sign → submit → poll
-│   │   └── useEvents.ts      5-second cursor-based event polling
-│   └── components/
-│       ├── WalletPanel.tsx
-│       ├── MessageBoard.tsx
-│       ├── TransactionStatus.tsx
-│       └── EventFeed.tsx
+│   │   ├── useWallet.ts            # Connect/disconnect + 4 error classifications
+│   │   ├── useContract.ts          # simulate → sign → submit → poll
+│   │   └── useEvents.ts            # 5-second cursor-based event polling
+│   │
+│   ├── components/
+│   │   ├── WalletPanel.tsx         # Connect button + address display
+│   │   ├── MessageBoard.tsx        # Post / read message form
+│   │   ├── EventFeed.tsx           # Live Events list
+│   │   └── TransactionStatus.tsx   # TX lifecycle banner
+│   │
+│   ├── App.tsx                     # Root layout + hook wiring
+│   └── index.css                   # Tailwind base styles
+│
+├── .env                            # VITE_CONTRACT_ID=C...
+├── vite.config.ts
+└── package.json
+```
 
+---
 
 ## Quick Start
 
@@ -90,16 +121,13 @@ cp .env.example .env
 
 ### 5. Fund your wallet on testnet
 
-Your Freighter wallet address needs testnet XLM before it can sign transactions. Get free testnet XLM from Friendbot:
+Your wallet needs testnet XLM before signing transactions:
 
 ```
 https://friendbot.stellar.org/?addr=YOUR_WALLET_ADDRESS
 ```
 
-Or use the Stellar Laboratory:
-```
-https://laboratory.stellar.org/#account-creator?network=test
-```
+Or use the [Stellar Laboratory](https://laboratory.stellar.org/#account-creator?network=test).
 
 ### 6. Configure Freighter for Testnet
 
@@ -134,7 +162,7 @@ set_message(author: Address, text: String)
 
 // Read (simulation only, no signature needed)
 get_message(author: Address) -> String
-get_count() -> u32
+get_count(author: Address) -> u32
 ```
 
 Events emitted on `set_message`:
@@ -147,11 +175,12 @@ Events emitted on `set_message`:
 
 | Layer | Technology |
 |---|---|
-| Smart contract | Soroban (Rust) — soroban-sdk 25.1.1 — Stellar Testnet Protocol 25 |
+| Smart contract | Soroban (Rust) · soroban-sdk 25.1.1 · Stellar Testnet Protocol 25 |
 | Wallet integration | @creit.tech/stellar-wallets-kit 1.9.5 |
 | Stellar SDK | @stellar/stellar-sdk 14.5.0 |
 | Frontend | Vite + React 18 + TypeScript |
 | Styling | Tailwind CSS v3 |
+| Hosting | Vercel |
 
 ---
 
@@ -191,7 +220,9 @@ Soroban RPC requires either `cursor` or `startLedger` on every `getEvents` call.
 
 All activity is on **Stellar Testnet** — no real funds involved.
 
-- RPC: `https://soroban-testnet.stellar.org`
-- Horizon: `https://horizon-testnet.stellar.org`
-- Explorer: `https://stellar.expert/explorer/testnet`
-- Friendbot: `https://friendbot.stellar.org`
+| Endpoint | URL |
+|---|---|
+| RPC | `https://soroban-testnet.stellar.org` |
+| Horizon | `https://horizon-testnet.stellar.org` |
+| Explorer | `https://stellar.expert/explorer/testnet` |
+| Friendbot | `https://friendbot.stellar.org` |

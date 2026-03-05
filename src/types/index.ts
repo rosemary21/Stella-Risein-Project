@@ -1,4 +1,3 @@
-// ─── Wallet Types ──────────────────────────────────────────────────────────────
 
 export type WalletId =
   | "freighter"
@@ -28,7 +27,6 @@ export interface WalletError {
   raw?: unknown;
 }
 
-// ─── Contract Types ────────────────────────────────────────────────────────────
 
 export interface ContractState {
   count: number;
@@ -37,7 +35,6 @@ export interface ContractState {
   isLoadingMessage: boolean;
 }
 
-// ─── Transaction Types ─────────────────────────────────────────────────────────
 
 export type TxStatus =
   | "idle"
@@ -53,7 +50,6 @@ export interface TxState {
   error: string | null;
 }
 
-// ─── Event Types ───────────────────────────────────────────────────────────────
 
 export interface ContractEvent {
   id: string;

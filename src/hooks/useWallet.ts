@@ -2,7 +2,6 @@ import { useState, useCallback } from "react";
 import { connectWallet, signTx } from "../lib/walletKit";
 import type { WalletState, WalletError, WalletErrorCode } from "../types";
 
-// ─── Error Classification ──────────────────────────────────────────────────
 
 function classifyError(err: unknown): WalletError {
   const raw = err as Record<string, unknown>;
@@ -35,7 +34,6 @@ function classifyError(err: unknown): WalletError {
   return { code, message, raw: err };
 }
 
-// ─── Hook ──────────────────────────────────────────────────────────────────
 
 const INITIAL_STATE: WalletState = {
   isConnected: false,

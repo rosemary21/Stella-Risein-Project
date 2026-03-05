@@ -16,7 +16,6 @@ import {
 } from "../lib/stellar";
 import type { TxState, ContractState } from "../types";
 
-// ─── Initial State ─────────────────────────────────────────────────────────
 
 const IDLE_TX: TxState = { status: "idle", hash: null, error: null };
 const IDLE_CONTRACT: ContractState = {
@@ -26,7 +25,6 @@ const IDLE_CONTRACT: ContractState = {
   isLoadingMessage: false,
 };
 
-// ─── Hook ──────────────────────────────────────────────────────────────────
 
 export function useContract(
   publicKey: string | null,
@@ -36,12 +34,10 @@ export function useContract(
   const [contractState, setContractState] =
     useState<ContractState>(IDLE_CONTRACT);
 
-  // ── Internal write flow ────────────────────────────────────────────────
 
   const invokeWrite = useCallback(
     async (
       functionName: string,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       args: any[]
     ): Promise<string> => {
       if (!publicKey) throw new Error("Wallet not connected");
@@ -49,10 +45,8 @@ export function useContract(
       setTxState({ status: "simulating", hash: null, error: null });
 
       try {
-        // 1. Load source account
         const account = await server.getAccount(publicKey);
 
-        // 2. Build transaction
         const contract = getContract();
         const rawTx = new TransactionBuilder(account, {
           fee: BASE_FEE,
@@ -62,17 +56,14 @@ export function useContract(
           .setTimeout(30)
           .build();
 
-        // 3. Simulate + assemble resource data
         const preparedTx = await server.prepareTransaction(rawTx);
 
         setTxState((s) => ({ ...s, status: "signing" }));
 
-        // 4. Sign via wallet
         const signedXdr = await signTransaction(preparedTx.toXDR());
 
         setTxState((s) => ({ ...s, status: "pending" }));
 
-        // 5. Submit
         const signedTx = TransactionBuilder.fromXDR(
           signedXdr,
           NETWORK_PASSPHRASE
@@ -86,7 +77,6 @@ export function useContract(
           );
         }
 
-        // 6. Poll until confirmed
         await pollTransaction(sendResult.hash);
 
         setTxState({ status: "success", hash: sendResult.hash, error: null });
@@ -100,7 +90,6 @@ export function useContract(
     [publicKey, signTransaction]
   );
 
-  // ── set_message ────────────────────────────────────────────────────────
 
   const setMessage = useCallback(
     async (text: string) => {
@@ -113,7 +102,6 @@ export function useContract(
     [publicKey, invokeWrite]
   );
 
-  // ── get_message (read-only simulation) ────────────────────────────────
 
   const getMessage = useCallback(
     async (author: string) => {
@@ -155,7 +143,6 @@ export function useContract(
     []
   );
 
-  // ── get_count (read-only simulation) ──────────────────────────────────
 
   const getCount = useCallback(
     async (sourcePublicKey: string) => {

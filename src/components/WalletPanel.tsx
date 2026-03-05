@@ -34,18 +34,15 @@ export const WalletPanel: React.FC<Props> = ({
 
       {wallet.isConnected && wallet.publicKey ? (
         <div className="space-y-3">
-          {/* Status indicator */}
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
             <span className="text-sm text-slate-300">Connected</span>
           </div>
 
-          {/* Public key */}
           <div className="rounded-lg bg-slate-800/60 px-3 py-2 font-mono text-sm text-slate-200 break-all">
             {truncate(wallet.publicKey)}
           </div>
 
-          {/* Wallet name */}
           {wallet.walletId && (
             <p className="text-xs capitalize text-slate-500">
               via {wallet.walletId}
@@ -83,14 +80,12 @@ export const WalletPanel: React.FC<Props> = ({
             )}
           </button>
 
-          {/* Supported wallets hint */}
           <p className="text-center text-xs text-slate-600">
             Freighter · Albedo · xBull · LOBSTR · Hana
           </p>
         </div>
       )}
 
-      {/* Error banner */}
       {wallet.error && (
         <div className="mt-4 rounded-lg border border-red-500/30 bg-red-900/20 p-3">
           <div className="flex items-start justify-between gap-2">
@@ -111,7 +106,6 @@ export const WalletPanel: React.FC<Props> = ({
   );
 };
 
-// ─── Inline Spinner ────────────────────────────────────────────────────────
 
 const Spinner: React.FC<{ size?: number }> = ({ size = 16 }) => (
   <svg

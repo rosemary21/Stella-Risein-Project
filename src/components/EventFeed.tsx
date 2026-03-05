@@ -22,7 +22,6 @@ function timeAgo(iso: string): string {
 export const EventFeed: React.FC<Props> = ({ feed, onClear }) => {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-      {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold text-white">Live Events</h2>
@@ -43,14 +42,12 @@ export const EventFeed: React.FC<Props> = ({ feed, onClear }) => {
         )}
       </div>
 
-      {/* Error banner */}
       {feed.lastError && (
         <div className="mb-3 rounded-lg border border-red-500/20 bg-red-900/10 px-3 py-2">
           <p className="text-xs text-red-400">{feed.lastError}</p>
         </div>
       )}
 
-      {/* Empty state */}
       {feed.events.length === 0 ? (
         <div className="py-10 text-center">
           <p className="text-sm text-slate-600">No events yet.</p>
@@ -68,7 +65,6 @@ export const EventFeed: React.FC<Props> = ({ feed, onClear }) => {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  {/* Topic badges */}
                   <div className="mb-1 flex flex-wrap gap-1">
                     {event.topic.map((t, i) => (
                       <span
@@ -85,18 +81,15 @@ export const EventFeed: React.FC<Props> = ({ feed, onClear }) => {
                     </span>
                   </div>
 
-                  {/* Message text */}
                   <p className="break-words text-sm text-slate-200">
                     {event.text}
                   </p>
 
-                  {/* Author */}
                   <p className="mt-1 font-mono text-xs text-slate-500">
                     {truncateAddr(event.author)}
                   </p>
                 </div>
 
-                {/* Timestamp */}
                 <span className="shrink-0 text-xs text-slate-600">
                   {timeAgo(event.ledgerClosedAt)}
                 </span>
