@@ -30,6 +30,7 @@ When you click **Connect Wallet**, a modal appears with all supported wallet opt
 │  🦞  LOBSTR                     │
 │  🌸  Hana                       │
 └─────────────────────────────────┘
+sample screenshot: docs/walletoption.png
 ```
 
 ---
